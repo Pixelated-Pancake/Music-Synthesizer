@@ -1,0 +1,54 @@
+h1 {
+    font-family: 'bebas neue';
+    color: #fafae0;
+    font-size: 75px;
+    text-align: center;
+    letter-spacing: 1.2px;
+}
+
+body {
+    background-color: #191947;
+}
+
+.presets {
+    display: flex;
+    justify-content: center;
+    gap: 20px
+}
+
+.EmojiButton {
+    width: 100px;
+    height: 100px;
+    border-radius: 10px;
+    font-size: 50px;
+    border: 2px solid #fafae0;
+}
+
+.controlsec {
+    text-align: center
+}
+
+.FileButton::file-selector-button {
+    width: 300px;
+    height: 50px;
+}
+
+.CustomFileButton {
+    color: #fafae0;
+    font-family: 'bebas neue', sans-serif;
+    font-size: 30px;
+    border: 2px solid #fafae0;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.FileContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform: translateY(-40px)
+}
+
+canvas {
+    width: 100%;
+}

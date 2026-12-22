@@ -3,14 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <title>Audio Visualizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Basic&family=Bebas+Neue&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <input type="file" id="file" accept="audio/*">
-    <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
 
-    <script>
-        // javascript goes here later!
-    </script>
+    <h1>PancakeSynthesizer</h1><br>
+    <div class="FileContainer">
+        <label for="file" class="CustomFileButton">
+            📁 Choose Audio
+        </label>
+        <input type="file" id="file" accept="audio/*" hidden>
+    </div>
+    <div id="presets" class="presets">
+        <button onclick="setPreset('🔥')" class="EmojiButton">🔥</button>
+        <button onclick="setPreset('🥞')" class="EmojiButton">🥞</button>
+        <button onclick="setPreset('⭐')" class="EmojiButton">⭐</button>
+        <button onclick="setPreset('🎵')" class="EmojiButton">🎵</button>
+    </div><br><br><br>
+    <div class="controlsec">
+        <audio id="audio" controls class="control"></audio><br>
+        <canvas id="canvas" width="800" height="300"></canvas>
+    </div>
+
+
+<script>
+    const file = document.getElementById("file"); // file uploader
+    const audio = document.getElementById("audio"); // you play audio through this
+    const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
+    const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+
+    let selectedEmoji = "🔥"; // default emoji
+
+    function setPreset(emoji) {
+        selectedEmoji = emoji; // change the emoji
+    }
+
+    file.onchange = () => { // makes the function run whenever you upload a file
+        if (!file.files.length) return; // only run if a file was selected
+
+        audio.src = URL.createObjectURL(file.files[0]); // turn your audio into usable data for your script
+    };
+
+    let audioCtx; // lets us interact with the browser's audio
+    let analyzer; // the audio analyzer!
+    let data; // frequency data
+
+    audio.onplay = () => { // upon playing the song
+        if (!audioCtx) { // make sure everything is only initialized once
+            audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
+
+            const source = audioCtx.createMediaElementSource(audio); // audio source
+            analyzer = audioCtx.createAnalyser();
+
+            source.connect(analyzer); // connect analyzer to the audio 
+            analyzer.connect(audioCtx.destination); // send to your speakers
+
+            analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
+
+            data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
+
+            draw();
+        }
+
+        audioCtx.resume();
+    };
+
+    function draw() { // define a function called 'draw'
+        analyzer.getByteFrequencyData(data);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height); // clear canvas
+
+        const barWidth = canvas.width / data.length; // define a bar width
+
+        ctx.font = "24px Arial"; // emoji size
+        ctx.textAlign = "center";
+
+        for (let i = 0; i < data.length; i++) {
+    const height = data[i];
+
+    const emojiSize = 24;
+    const spacing = 22;
+
+    const emojiCount = Math.floor(height / spacing);
+
+    ctx.font = emojiSize + "px Arial";
+    ctx.textAlign = "center";
+
+    for (let j = 0; j < emojiCount; j++) {
+        ctx.fillText(
+            selectedEmoji,
+            i * barWidth + barWidth / 2,
+            canvas.height - (j * spacing)
+        );
+    }
+}
+
+        requestAnimationFrame(draw);
+    }
+
+</script>
+
 </body>
 </html>
